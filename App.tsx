@@ -8,12 +8,17 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { ClientPanel } from './src/components/ClientPanel';
-import { HostPanel } from './src/components/HostPanel';
-import { IncomingCallModal } from './src/components/IncomingCallModal';
-import { VideoCallView } from './src/components/VideoCallView';
+import {
+  Button,
+  Card,
+  ClientPanel,
+  HostPanel,
+  IncomingCallModal,
+  VideoCallView,
+} from './src/components';
 import { useVCall } from './src/hooks/useVCall';
 import { VCallBridge } from './src/native/VCallBridge';
+import { colors } from './src/theme/colors';
 import { openAppSettings } from './src/utils/permissions';
 
 function App() {
@@ -66,21 +71,25 @@ function VCallHome() {
               Camera and Microphone permissions are required to place or answer video calls.
             </Text>
             <View style={styles.bannerActions}>
-              <TouchableOpacity style={styles.smallBtn} onPress={vcall.ensurePermissions}>
-                <Text style={styles.smallBtnText}>Grant Permissions</Text>
-              </TouchableOpacity>
+              <Button
+                label="Grant Permissions"
+                size="sm"
+                variant="danger"
+                onPress={vcall.ensurePermissions}
+              />
               {isPermissionBlocked && (
-                <TouchableOpacity
-                  style={[styles.smallBtn, styles.secondaryBtn]}
-                  onPress={() => openAppSettings()}>
-                  <Text style={styles.smallBtnText}>Open Settings</Text>
-                </TouchableOpacity>
+                <Button
+                  label="Open Settings"
+                  size="sm"
+                  variant="secondary"
+                  onPress={() => openAppSettings()}
+                />
               )}
             </View>
           </View>
         )}
 
-        <View style={styles.statusCard}>
+        <Card style={styles.statusCard}>
           <View style={styles.statusRow}>
             <Text style={styles.statusLabel}>State:</Text>
             <Text style={styles.statusValue}>{vcall.connectionState.toUpperCase()}</Text>
@@ -89,7 +98,7 @@ function VCallHome() {
           {!vcall.networkAvailable && (
             <Text style={styles.networkWarn}>Wi-Fi network unavailable</Text>
           )}
-        </View>
+        </Card>
 
         <View style={styles.modeTabs}>
           <TouchableOpacity
@@ -149,7 +158,7 @@ function VCallHome() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#0B1120',
+    backgroundColor: colors.background,
   },
   scroll: {
     padding: 20,
@@ -158,29 +167,29 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 26,
     fontWeight: '800',
-    color: '#F8FAFC',
+    color: colors.textPrimary,
   },
   subtitle: {
     fontSize: 13,
-    color: '#94A3B8',
+    color: colors.textMuted,
     marginTop: 4,
     marginBottom: 18,
   },
   permissionBanner: {
-    backgroundColor: '#3B1D1D',
-    borderColor: '#EF4444',
+    backgroundColor: colors.dangerBg,
+    borderColor: colors.dangerBorder,
     borderWidth: 1,
     borderRadius: 14,
     padding: 14,
     marginBottom: 16,
   },
   bannerTitle: {
-    color: '#FCA5A5',
+    color: colors.dangerText,
     fontWeight: '700',
     fontSize: 14,
   },
   bannerText: {
-    color: '#FECACA',
+    color: colors.dangerSubtext,
     fontSize: 12,
     marginTop: 4,
     marginBottom: 10,
@@ -189,26 +198,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 10,
   },
-  smallBtn: {
-    backgroundColor: '#EF4444',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 8,
-  },
-  secondaryBtn: {
-    backgroundColor: '#334155',
-  },
-  smallBtnText: {
-    color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: '700',
-  },
   statusCard: {
-    backgroundColor: '#111A2E',
-    borderRadius: 14,
     padding: 14,
-    borderWidth: 1,
-    borderColor: '#1E293B',
+    borderRadius: 14,
     marginBottom: 16,
   },
   statusRow: {
@@ -217,34 +209,34 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   statusLabel: {
-    color: '#94A3B8',
+    color: colors.textMuted,
     fontSize: 13,
     fontWeight: '600',
   },
   statusValue: {
-    color: '#38BDF8',
+    color: colors.accent,
     fontSize: 13,
     fontWeight: '800',
   },
   statusDetail: {
-    color: '#E2E8F0',
+    color: colors.textSecondary,
     fontSize: 13,
     marginTop: 4,
   },
   networkWarn: {
-    color: '#FBBF24',
+    color: colors.warningText,
     fontSize: 12,
     fontWeight: '700',
     marginTop: 6,
   },
   modeTabs: {
     flexDirection: 'row',
-    backgroundColor: '#111A2E',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     padding: 4,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#1E293B',
+    borderColor: colors.border,
   },
   tab: {
     flex: 1,
@@ -253,15 +245,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   tabActive: {
-    backgroundColor: '#2563EB',
+    backgroundColor: colors.primary,
   },
   tabText: {
-    color: '#94A3B8',
+    color: colors.textMuted,
     fontWeight: '700',
     fontSize: 14,
   },
   tabTextActive: {
-    color: '#FFFFFF',
+    color: colors.white,
   },
 });
 

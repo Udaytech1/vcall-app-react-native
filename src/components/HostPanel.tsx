@@ -1,6 +1,8 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { ServerInfo } from '../native/VCallBridge';
+import { colors } from '../theme/colors';
+import { Button, Card } from './ui';
 
 interface HostPanelProps {
   serverInfo: ServerInfo | null;
@@ -16,8 +18,7 @@ export function HostPanel({
   onStopServer,
 }: HostPanelProps) {
   return (
-    <View style={styles.card}>
-      <Text style={styles.cardTitle}>Host Local Signaling Server</Text>
+    <Card title="Host Local Signaling Server">
       {serverInfo ? (
         <>
           <View style={styles.infoBox}>
@@ -28,67 +29,34 @@ export function HostPanel({
               <Text style={styles.peerConnected}>Connected Peer: {peerName}</Text>
             ) : null}
           </View>
-          <TouchableOpacity
-            style={[styles.primaryBtn, styles.dangerBtn]}
-            onPress={onStopServer}>
-            <Text style={styles.primaryBtnText}>Stop Local Server</Text>
-          </TouchableOpacity>
+          <Button label="Stop Local Server" variant="danger" onPress={onStopServer} />
         </>
       ) : (
-        <TouchableOpacity style={styles.primaryBtn} onPress={onStartServer}>
-          <Text style={styles.primaryBtnText}>Start Local Server</Text>
-        </TouchableOpacity>
+        <Button label="Start Local Server" onPress={onStartServer} />
       )}
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: '#111A2E',
-    borderRadius: 16,
-    padding: 18,
-    borderWidth: 1,
-    borderColor: '#1E293B',
-  },
-  cardTitle: {
-    color: '#F8FAFC',
-    fontSize: 17,
-    fontWeight: '700',
-    marginBottom: 14,
-  },
   infoBox: {
-    backgroundColor: '#0B1120',
+    backgroundColor: colors.background,
     borderRadius: 12,
     padding: 14,
     marginBottom: 14,
     borderWidth: 1,
-    borderColor: '#1E293B',
+    borderColor: colors.border,
     gap: 6,
   },
   infoLine: {
-    color: '#E2E8F0',
+    color: colors.textSecondary,
     fontSize: 15,
     fontWeight: '600',
   },
   peerConnected: {
-    color: '#4ADE80',
+    color: colors.successLight,
     fontSize: 14,
     fontWeight: '700',
     marginTop: 4,
-  },
-  primaryBtn: {
-    backgroundColor: '#2563EB',
-    paddingVertical: 14,
-    borderRadius: 12,
-    alignItems: 'center',
-  },
-  dangerBtn: {
-    backgroundColor: '#DC2626',
-  },
-  primaryBtnText: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '700',
   },
 });

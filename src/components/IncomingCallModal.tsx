@@ -1,5 +1,7 @@
 import React from 'react';
-import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Modal, StyleSheet, Text, View } from 'react-native';
+import { colors } from '../theme/colors';
+import { Button } from './ui';
 
 interface IncomingCallModalProps {
   visible: boolean;
@@ -25,12 +27,8 @@ export function IncomingCallModal({
           <Text style={styles.room}>Room: {roomId || 'N/A'}</Text>
 
           <View style={styles.actions}>
-            <TouchableOpacity style={[styles.btn, styles.rejectBtn]} onPress={onReject}>
-              <Text style={styles.btnText}>Reject</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.btn, styles.acceptBtn]} onPress={onAccept}>
-              <Text style={styles.btnText}>Accept</Text>
-            </TouchableOpacity>
+            <Button label="Reject" variant="danger" onPress={onReject} style={styles.actionBtn} />
+            <Button label="Accept" variant="success" onPress={onAccept} style={styles.actionBtn} />
           </View>
         </View>
       </View>
@@ -41,7 +39,7 @@ export function IncomingCallModal({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(10, 14, 23, 0.86)',
+    backgroundColor: colors.overlayDark,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
@@ -49,29 +47,29 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 360,
-    backgroundColor: '#161F30',
+    backgroundColor: colors.surfaceElevated,
     borderRadius: 20,
     padding: 24,
     borderWidth: 1,
-    borderColor: '#2A3954',
+    borderColor: colors.borderHighlight,
     alignItems: 'center',
   },
   badge: {
     fontSize: 12,
     fontWeight: '700',
     letterSpacing: 1.2,
-    color: '#4ADE80',
+    color: colors.successLight,
     marginBottom: 12,
   },
   caller: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#F8FAFC',
+    color: colors.textPrimary,
     textAlign: 'center',
   },
   room: {
     fontSize: 14,
-    color: '#94A3B8',
+    color: colors.textMuted,
     marginTop: 6,
     marginBottom: 24,
   },
@@ -80,21 +78,7 @@ const styles = StyleSheet.create({
     gap: 14,
     width: '100%',
   },
-  btn: {
+  actionBtn: {
     flex: 1,
-    paddingVertical: 14,
-    borderRadius: 12,
-    alignItems: 'center',
-  },
-  rejectBtn: {
-    backgroundColor: '#DC2626',
-  },
-  acceptBtn: {
-    backgroundColor: '#16A34A',
-  },
-  btnText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '700',
   },
 });

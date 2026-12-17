@@ -1,12 +1,8 @@
 import React from 'react';
-import {
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { ConnectionState, DiscoveredHost } from '../native/VCallBridge';
+import { colors } from '../theme/colors';
+import { Button, Card, Input } from './ui';
 
 interface ClientPanelProps {
   connectionState: ConnectionState;
@@ -42,25 +38,24 @@ export function ClientPanel({
   onStartCall,
 }: ClientPanelProps) {
   const canReconnect =
-    (connectionState === 'disconnected' || connectionState === 'failed') && Boolean(manualIp.trim());
+    (connectionState === 'disconnected' || connectionState === 'failed') &&
+    Boolean(manualIp.trim());
 
   return (
-    <View style={styles.card}>
-      <Text style={styles.cardTitle}>Discover or Connect to Host</Text>
-
-      <TouchableOpacity
-        style={[styles.primaryBtn, isDiscovering && styles.warnBtn]}
-        onPress={onToggleDiscovery}>
-        <Text style={styles.primaryBtnText}>
-          {isDiscovering ? 'Stop NSD Discovery' : 'Discover Hosts on Wi-Fi'}
-        </Text>
-      </TouchableOpacity>
+    <Card title="Discover or Connect to Host">
+      <Button
+        label={isDiscovering ? 'Stop NSD Discovery' : 'Discover Hosts on Wi-Fi'}
+        variant={isDiscovering ? 'warning' : 'primary'}
+        onPress={onToggleDiscovery}
+      />
 
       {discoveredHosts.length > 0 && (
         <View style={styles.hostList}>
           {discoveredHosts.map(host => (
             <TouchableOpacity
               key={host.serviceName}
+              accessibilityRole="button"
+              accessibilityLabel={`Connect to Room ${host.roomId} at ${host.ip}`}
               style={styles.hostItem}
               onPress={() => onConnect(host.ip, host.port, host.roomId)}>
               <View>
@@ -76,28 +71,24 @@ export function ClientPanel({
       )}
 
       <Text style={styles.sectionLabel}>Or Enter Host Details Manually</Text>
-      <TextInput
-        style={styles.input}
+      <Input
         placeholder="Host IP (e.g. 192.168.1.10)"
-        placeholderTextColor="#64748B"
         value={manualIp}
         onChangeText={onChangeIp}
         autoCapitalize="none"
         keyboardType="numbers-and-punctuation"
       />
       <View style={styles.rowInputs}>
-        <TextInput
-          style={[styles.input, styles.halfInput]}
+        <Input
+          style={styles.halfInput}
           placeholder="Port (8765)"
-          placeholderTextColor="#64748B"
           value={manualPort}
           onChangeText={onChangePort}
           keyboardType="number-pad"
         />
-        <TextInput
-          style={[styles.input, styles.halfInput]}
+        <Input
+          style={styles.halfInput}
           placeholder="Room ID (optional)"
-          placeholderTextColor="#64748B"
           value={manualRoomId}
           onChangeText={onChangeRoomId}
           autoCapitalize="characters"
@@ -106,71 +97,27 @@ export function ClientPanel({
 
       {connectionState === 'connected' ? (
         <View style={styles.actions}>
-          <TouchableOpacity style={[styles.primaryBtn, styles.callBtn]} onPress={onStartCall}>
-            <Text style={styles.primaryBtnText}>Start Video Call</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.primaryBtn, styles.secondaryBtn]}
-            onPress={onDisconnect}>
-            <Text style={styles.primaryBtnText}>Disconnect</Text>
-          </TouchableOpacity>
+          <Button label="Start Video Call" variant="success" onPress={onStartCall} />
+          <Button label="Disconnect" variant="secondary" onPress={onDisconnect} />
         </View>
       ) : (
         <View style={styles.actions}>
-          <TouchableOpacity
-            style={styles.primaryBtn}
+          <Button
+            label="Connect to Host"
             onPress={() =>
               onConnect(manualIp, parseInt(manualPort, 10) || 8765, manualRoomId)
-            }>
-            <Text style={styles.primaryBtnText}>Connect to Host</Text>
-          </TouchableOpacity>
+            }
+          />
           {canReconnect ? (
-            <TouchableOpacity
-              style={[styles.primaryBtn, styles.secondaryBtn]}
-              onPress={onReconnect}>
-              <Text style={styles.primaryBtnText}>Reconnect</Text>
-            </TouchableOpacity>
+            <Button label="Reconnect" variant="secondary" onPress={onReconnect} />
           ) : null}
         </View>
       )}
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: '#111A2E',
-    borderRadius: 16,
-    padding: 18,
-    borderWidth: 1,
-    borderColor: '#1E293B',
-  },
-  cardTitle: {
-    color: '#F8FAFC',
-    fontSize: 17,
-    fontWeight: '700',
-    marginBottom: 14,
-  },
-  primaryBtn: {
-    backgroundColor: '#2563EB',
-    paddingVertical: 14,
-    borderRadius: 12,
-    alignItems: 'center',
-  },
-  warnBtn: {
-    backgroundColor: '#D97706',
-  },
-  callBtn: {
-    backgroundColor: '#16A34A',
-  },
-  secondaryBtn: {
-    backgroundColor: '#334155',
-  },
-  primaryBtnText: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '700',
-  },
   hostList: {
     marginTop: 14,
     gap: 8,
@@ -179,44 +126,33 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#0B1120',
+    backgroundColor: colors.background,
     padding: 12,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#2563EB',
+    borderColor: colors.primary,
   },
   hostRoom: {
-    color: '#F8FAFC',
+    color: colors.textPrimary,
     fontWeight: '700',
     fontSize: 14,
   },
   hostAddr: {
-    color: '#94A3B8',
+    color: colors.textMuted,
     fontSize: 12,
     marginTop: 2,
   },
   connectTag: {
-    color: '#38BDF8',
+    color: colors.accent,
     fontWeight: '700',
     fontSize: 13,
   },
   sectionLabel: {
-    color: '#94A3B8',
+    color: colors.textMuted,
     fontSize: 12,
     fontWeight: '600',
     marginTop: 18,
     marginBottom: 8,
-  },
-  input: {
-    backgroundColor: '#0B1120',
-    color: '#F8FAFC',
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#334155',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 14,
-    marginBottom: 10,
   },
   rowInputs: {
     flexDirection: 'row',

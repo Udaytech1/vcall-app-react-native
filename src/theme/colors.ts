@@ -1,0 +1,33 @@
+export const colors = {
+  background: '#0B1120',
+  surface: '#111A2E',
+  surfaceElevated: '#161F30',
+  surfaceMuted: '#1E293B',
+  border: '#1E293B',
+  borderInput: '#334155',
+  borderHighlight: '#2A3954',
+
+  textPrimary: '#F8FAFC',
+  textSecondary: '#E2E8F0',
+  textMuted: '#94A3B8',
+  textPlaceholder: '#64748B',
+
+  primary: '#2563EB',
+  accent: '#38BDF8',
+  success: '#16A34A',
+  successLight: '#4ADE80',
+  successDot: '#22C55E',
+  danger: '#DC2626',
+  dangerBg: '#3B1D1D',
+  dangerBorder: '#EF4444',
+  dangerText: '#FCA5A5',
+  dangerSubtext: '#FECACA',
+  warning: '#D97706',
+  warningAmber: '#F59E0B',
+  warningText: '#FBBF24',
+
+  white: '#FFFFFF',
+  overlayDark: 'rgba(10, 14, 23, 0.86)',
+  overlayPill: 'rgba(15, 23, 42, 0.78)',
+  overlayBar: 'rgba(15, 23, 42, 0.85)',
+} as const;
