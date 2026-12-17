@@ -1,6 +1,6 @@
 import React from 'react';
 import { Modal, StyleSheet, Text, View } from 'react-native';
-import { colors } from '../theme/colors';
+import { colors } from '@/theme/colors';
 import { Button } from './ui';
 
 interface IncomingCallModalProps {

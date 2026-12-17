@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { ServerInfo } from '../native/VCallBridge';
-import { colors } from '../theme/colors';
+import { ServerInfo } from '@/native/VCallBridge';
+import { colors } from '@/theme/colors';
 import { Button, Card } from './ui';
 
 interface HostPanelProps {

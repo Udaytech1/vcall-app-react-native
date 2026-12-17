@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { ConnectionState, MediaState, VCallVideoView } from '../native/VCallBridge';
-import { colors } from '../theme/colors';
+import { ConnectionState, MediaState, VCallVideoView } from '@/native/VCallBridge';
+import { colors } from '@/theme/colors';
 import { StatusBadge } from './ui';
 
 interface VideoCallViewProps {

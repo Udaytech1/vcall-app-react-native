@@ -15,11 +15,11 @@ import {
   HostPanel,
   IncomingCallModal,
   VideoCallView,
-} from './src/components';
-import { useVCall } from './src/hooks/useVCall';
-import { VCallBridge } from './src/native/VCallBridge';
-import { colors } from './src/theme/colors';
-import { openAppSettings } from './src/utils/permissions';
+} from '@/components';
+import { useVCall } from '@/hooks/useVCall';
+import { VCallBridge } from '@/native/VCallBridge';
+import { colors } from '@/theme/colors';
+import { openAppSettings } from '@/utils/permissions';
 
 function App() {
   return (

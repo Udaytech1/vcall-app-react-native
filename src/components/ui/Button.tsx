@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   ViewStyle,
 } from 'react-native';
-import { colors } from '../../theme/colors';
+import { colors } from '@/theme/colors';
 
 export type ButtonVariant = 'primary' | 'success' | 'danger' | 'warning' | 'secondary';
 export type ButtonSize = 'md' | 'sm';
