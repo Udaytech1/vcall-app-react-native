@@ -20,9 +20,12 @@ npm install
 # 2. Run on a connected Android device
 npx react-native run-android
 
-# 3. Build a standalone Debug APK for testing
+# 3. Build a standalone Debug or Release APK for testing
 cd android && ./gradlew assembleDebug
-# APK output: android/app/build/outputs/apk/debug/app-debug.apk
+# Debug APK: android/app/build/outputs/apk/debug/app-debug.apk
+
+cd android && ./gradlew assembleRelease
+# Release APK: android/app/build/outputs/apk/release/app-release.apk
 ```
 
 ---
@@ -30,15 +33,19 @@ cd android && ./gradlew assembleDebug
 ## 2. Architecture & Signaling Flow
 
 ### High-Level Architecture
-- **React Native UI (TypeScript)**:
-  - `App.tsx`: Role selection (Host / Client), NSD discovery list, manual IP:Port fallback, permission prompts, and event subscriptions.
-  - `src/components/VideoCallView.tsx`: Full-screen remote video + PiP local video + mute/camera/switch-camera/reconnect/end controls.
-  - `src/components/IncomingCallModal.tsx`: Host incoming call Accept/Reject screen.
-  - `src/native/VCallBridge.ts`: Typed NativeModule & NativeEventEmitter wrapper + `VCallVideoView` native component.
+- **React Native UI (TypeScript)** (using `@/*` path aliases via `babel-plugin-module-resolver`):
+  - `App.tsx`: Top-level shell rendering `HostPanel`, `ClientPanel`, `VideoCallView`, and `IncomingCallModal`.
+  - `src/hooks/useVCall.ts`: `useReducer` state machine, native event subscriptions, `AppState` permission refresh, and `BackHandler` confirmation during active calls.
+  - `src/components/HostPanel.tsx` & `src/components/ClientPanel.tsx`: Host server details/controls, NSD discovery list, and inline-validated manual IP/Port connection form.
+  - `src/components/VideoCallView.tsx`: Full-screen remote video + PiP local video + live call timer + mute/camera/switch-camera/reconnect/end controls.
+  - `src/components/IncomingCallModal.tsx`: Host incoming call Accept/Reject modal.
+  - `src/components/ui/`: Reusable core UI primitives (`Button`, `Card`, `Input`, `StatusBadge`) backed by `src/theme/colors.ts` and `src/constants/config.ts`.
+  - `src/native/VCallBridge.ts`: Strongly typed `VCallEventMap`, `NativeEventEmitter` wrapper, and `VCallVideoView` native component.
 - **Native Android (Kotlin)** (`android/app/src/main/java/com/vcallapp/vcall/`):
   - `VCallCoordinator.kt`: Central state machine orchestrating signaling, NSD, WebRTC, and network callbacks.
-  - `LocalSignalingServer.kt`: Host TCP `ServerSocket` (default port `8765`, fallback to ephemeral) using newline-delimited JSON + 3s PING/PONG heartbeat.
-  - `LocalSignalingClient.kt`: Client TCP `Socket` with 5s connect timeout, heartbeat monitoring, and reconnect support.
+  - `TcpSignalChannel.kt`: Shared newline-delimited JSON TCP framing with 3s `PING`/`PONG` heartbeat and 9.5s timeout.
+  - `LocalSignalingServer.kt`: Host TCP `ServerSocket` (default port `8765`, fallback to ephemeral) backed by `TcpSignalChannel`.
+  - `LocalSignalingClient.kt`: Client TCP `Socket` with 5s connect timeout and reconnect support backed by `TcpSignalChannel`.
   - `NsdDiscoveryManager.kt`: Android `NsdManager` (`_vcall._tcp.`) with `WifiManager.MulticastLock` and sequential `resolveService` queue.
   - `WebRtcManager.kt`: `PeerConnectionFactory`, `EglBase`, `Camera2Enumerator` (with `Camera1Enumerator` fallback), `JavaAudioDeviceModule` (hardware AEC/NS), `SurfaceViewRenderer`, and empty `iceServers` (local host ICE candidates only).
   - `VCallModule.kt` & `VCallVideoViewManager.kt`: React Native NativeModule + `SimpleViewManager<SurfaceViewRenderer>`.
@@ -74,6 +81,7 @@ sequenceDiagram
 ### JavaScript / React Native
 - `react` (`19.3.0`) & `react-native` (`0.89.1`)
 - `react-native-safe-area-context` (`^5.5.2`)
+- `babel-plugin-module-resolver` (devDependency for `@/*` path aliases)
 
 ### Native Android (Kotlin / Gradle)
 - `io.github.webrtc-sdk:android:125.6422.06.1` — Official prebuilt Android WebRTC SDK (PeerConnection, Camera2 capturer, JavaAudioDeviceModule, SurfaceViewRenderer).
@@ -89,7 +97,7 @@ sequenceDiagram
    - `ConnectivityManager.NetworkCallback` monitors Wi-Fi availability. When Wi-Fi drops, the UI transitions to `reconnecting`; when Wi-Fi returns on the Client, `LocalSignalingClient` automatically attempts reconnection (and a manual **Retry / Reconnect** button is also exposed).
 3. **App Background / Foreground Transitions**:
    - `VCallModule` implements `LifecycleEventListener`: `onHostPause()` stops camera capture cleanly without tearing down the call, and `onHostResume()` restarts capture if the camera is enabled.
-   - `AppState` in `App.tsx` re-checks Camera/Microphone permissions when returning from Android Settings.
+   - `AppState` in `src/hooks/useVCall.ts` re-checks Camera/Microphone permissions when returning from Android Settings, and `BackHandler` prompts confirmation before ending an active call.
 4. **Permissions Handling**:
    - `src/utils/permissions.ts` handles `granted`, `denied` (re-requestable), and `never_ask_again` (prompts to open Android App Settings via `Linking.openSettings()`).
 5. **Audio Interruptions**:
@@ -97,7 +105,7 @@ sequenceDiagram
 6. **Resource Release & Leak Prevention**:
    - `endCall()` / `disposeCall()` stops and disposes `CameraVideoCapturer`, `VideoTrack`, `AudioTrack`, `SurfaceTextureHelper`, `PeerConnection`, and abandons audio focus.
    - `VCallVideoViewManager.onDropViewInstance()` detaches and releases each `SurfaceViewRenderer`.
-   - `App.tsx` registers native listeners in a single `useEffect` and removes all subscriptions + calls `releaseResources()` on unmount.
+   - `src/hooks/useVCall.ts` registers native listeners in a single `useEffect` and removes all subscriptions + calls `releaseResources()` on unmount.
 
 ---
 
