@@ -1,5 +1,6 @@
 package com.vcallapp.vcall
 
+import android.view.WindowManager
 import com.facebook.react.bridge.LifecycleEventListener
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
@@ -18,6 +19,10 @@ class VCallModule(
     reactContext.addLifecycleEventListener(this)
     coordinator.setEventEmitter(object : VCallCoordinator.EventEmitter {
       override fun emit(eventName: String, params: WritableMap) {
+        if (eventName == "onConnectionStateChanged") {
+          val state = params.getString("state")
+          setKeepScreenOn(state == "calling" || state == "in_call" || state == "reconnecting")
+        }
         if (reactContext.hasActiveReactInstance()) {
           reactContext
             .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
@@ -178,12 +183,25 @@ class VCallModule(
   }
 
   override fun onHostDestroy() {
+    setKeepScreenOn(false)
     coordinator.releaseResources()
   }
 
   override fun invalidate() {
     super.invalidate()
+    setKeepScreenOn(false)
     reactContext.removeLifecycleEventListener(this)
     coordinator.setEventEmitter(null)
+  }
+
+  private fun setKeepScreenOn(enabled: Boolean) {
+    val activity = reactContext.currentActivity ?: return
+    activity.runOnUiThread {
+      if (enabled) {
+        activity.window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+      } else {
+        activity.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+      }
+    }
   }
 }
