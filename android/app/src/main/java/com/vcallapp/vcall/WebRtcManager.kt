@@ -57,6 +57,7 @@ class WebRtcManager(
   private val appContext = context.applicationContext
   private val mainHandler = Handler(Looper.getMainLooper())
   private val audioManager = appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+  private val mediaLock = Any()
 
   private var eglBase: EglBase? = null
   private var peerConnectionFactory: PeerConnectionFactory? = null
@@ -148,15 +149,17 @@ class WebRtcManager(
         initializedRenderers.add(renderer)
       }
 
-      if (isLocal) {
-        localRenderer = renderer
-        renderer.setMirror(isFrontCamera)
-        renderer.setZOrderMediaOverlay(true)
-        localVideoTrack?.addSink(renderer)
-      } else {
-        remoteRenderer = renderer
-        renderer.setMirror(false)
-        remoteVideoTrack?.addSink(renderer)
+      synchronized(mediaLock) {
+        if (isLocal) {
+          localRenderer = renderer
+          renderer.setMirror(isFrontCamera)
+          renderer.setZOrderMediaOverlay(true)
+          localVideoTrack?.addSink(renderer)
+        } else {
+          remoteRenderer = renderer
+          renderer.setMirror(false)
+          remoteVideoTrack?.addSink(renderer)
+        }
       }
     }
   }
@@ -164,12 +167,14 @@ class WebRtcManager(
   fun detachRenderer(renderer: SurfaceViewRenderer, isLocal: Boolean) {
     mainHandler.post {
       try {
-        if (isLocal) {
-          localVideoTrack?.removeSink(renderer)
-          if (localRenderer === renderer) localRenderer = null
-        } else {
-          remoteVideoTrack?.removeSink(renderer)
-          if (remoteRenderer === renderer) remoteRenderer = null
+        synchronized(mediaLock) {
+          if (isLocal) {
+            localVideoTrack?.removeSink(renderer)
+            if (localRenderer === renderer) localRenderer = null
+          } else {
+            remoteVideoTrack?.removeSink(renderer)
+            if (remoteRenderer === renderer) remoteRenderer = null
+          }
         }
         if (initializedRenderers.remove(renderer)) {
           renderer.release()
@@ -315,10 +320,16 @@ class WebRtcManager(
       override fun onAddTrack(receiver: RtpReceiver, mediaStreams: Array<out MediaStream>) {
         val track = receiver.track()
         if (track is VideoTrack) {
-          remoteVideoTrack = track
-          track.setEnabled(true)
+          synchronized(mediaLock) {
+            remoteVideoTrack = track
+            track.setEnabled(true)
+          }
           mainHandler.post {
-            remoteRenderer?.let { track.addSink(it) }
+            synchronized(mediaLock) {
+              if (remoteVideoTrack === track) {
+                remoteRenderer?.let { track.addSink(it) }
+              }
+            }
           }
         }
       }
@@ -507,13 +518,23 @@ class WebRtcManager(
   }
 
   private fun closePeerConnectionOnly() {
+    synchronized(mediaLock) {
+      val rTrack = remoteVideoTrack
+      val rRend = remoteRenderer
+      remoteVideoTrack = null
+      try {
+        if (rTrack != null && rRend != null) {
+          rTrack.removeSink(rRend)
+        }
+      } catch (_: Exception) {
+      }
+    }
     try {
       peerConnection?.close()
       peerConnection?.dispose()
     } catch (_: Exception) {
     }
     peerConnection = null
-    remoteVideoTrack = null
     synchronized(iceLock) {
       isRemoteDescriptionSet = false
       pendingRemoteIceCandidates.clear()
@@ -523,9 +544,17 @@ class WebRtcManager(
   fun disposeCall() {
     closePeerConnectionOnly()
 
-    mainHandler.post {
-      localRenderer?.let { localVideoTrack?.removeSink(it) }
-      remoteRenderer?.let { remoteVideoTrack?.removeSink(it) }
+    val lTrack: VideoTrack?
+    synchronized(mediaLock) {
+      lTrack = localVideoTrack
+      val lRend = localRenderer
+      localVideoTrack = null
+      try {
+        if (lTrack != null && lRend != null) {
+          lTrack.removeSink(lRend)
+        }
+      } catch (_: Exception) {
+      }
     }
 
     try {
@@ -540,14 +569,13 @@ class WebRtcManager(
     videoCapturer = null
 
     try {
-      localVideoTrack?.dispose()
+      lTrack?.dispose()
       localAudioTrack?.dispose()
       videoSource?.dispose()
       audioSource?.dispose()
       surfaceTextureHelper?.dispose()
     } catch (_: Exception) {
     }
-    localVideoTrack = null
     localAudioTrack = null
     videoSource = null
     audioSource = null
